@@ -1,0 +1,31 @@
+
+name: Build SkinHologram Mod
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'SkinHologram-source.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Extract and Build
+        run: |
+          unzip -q SkinHologram-source.zip -d project
+          cd project/SkinHologram
+          chmod +x gradlew
+          ./gradlew build --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SkinHologram-Mod
+          path: project/SkinHologram/build/libs/*.jar
