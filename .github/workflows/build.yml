@@ -1,11 +1,12 @@
 
-name: Build SkinHologram Mod
+name: Build SkinColumn Mod
 
 on:
   workflow_dispatch:
   push:
     paths:
       - 'SkinHologram-source.zip'
+      - '.github/workflows/build.yml'
 
 jobs:
   build:
@@ -13,17 +14,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Extract and Build
+      - name: Extract
+        run: unzip -q SkinHologram-source.zip -d project
+
+      - name: Build
+        working-directory: project/SkinHologram
         run: |
-          unzip -q SkinHologram-source.zip -d project
-          cd project/SkinHologram
           chmod +x gradlew
-          ./gradlew build --stacktrace
+          ./gradlew build --no-daemon --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
